@@ -1,0 +1,346 @@
+<!doctype html><html><head><meta charset='utf-8'><title>TaskBench scorecard</title><style>
+.sc { color-scheme: light; --bg:#ffffff; --fg:#191919; --muted:#666666; --line:#e2e2e2; --soft:#f6f6f6;
+      --ok:#006c10; --okbg:#e3f5e6; --bad:#b3261e; --badbg:#fbe4e4; }
+@media (prefers-color-scheme: dark) {
+  .sc { color-scheme: dark; --bg:#191919; --fg:#efefef; --muted:#9c9c9c; --line:#333; --soft:#222;
+        --ok:#53c556; --okbg:#12301a; --bad:#eb6263; --badbg:#3a1818; }
+}
+body { margin:0; }
+.sc { background:var(--bg); color:var(--fg); font:14px/1.45 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      padding:28px 32px 48px; max-width:1100px; margin:0 auto; }
+h1 { font-size:22px; margin:0 0 4px; } h2 { font-size:16px; margin:28px 0 6px; }
+.sub { color:var(--muted); margin:0 0 18px; }
+table { border-collapse:collapse; width:100%; margin:8px 0 4px; }
+th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+th { font-weight:600; color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
+td.num { font-variant-numeric: tabular-nums; white-space:nowrap; }
+.badge { display:inline-block; font-size:11px; font-weight:700; padding:1px 7px; border-radius:9px; }
+.badge.pass { color:var(--ok); background:var(--okbg); } .badge.fail { color:var(--bad); background:var(--badbg); }
+.task { border:1px solid var(--line); border-radius:8px; padding:12px 16px; margin:14px 0; }
+.task .meta { color:var(--muted); font-size:13px; margin:2px 0 8px; }
+.checks td { font-size:13px; } .crit { color:var(--muted); font-size:11px; }
+.err { color:var(--bad); font-size:13px; }
+code { background:var(--soft); padding:1px 4px; border-radius:4px; font-size:12px; }
+</style></head>
+<body><div class='sc'>
+<h1>ML Eval TaskBench scorecard</h1>
+<p class='sub'>4 solver run(s) &middot; 8 tasks</p>
+<table><tr><th>Solver</th><th>Tasks passed</th><th>Mean score</th><th>Wall time</th><th>Run started (UTC)</th></tr>
+<tr><td><b>reference</b></td><td class='num'>8 / 8</td><td class='num'>1.00</td><td class='num'>8.5s</td><td>2026-12-28T20:50:08+00:00</td></tr>
+<tr><td><b>starter</b></td><td class='num'>0 / 8</td><td class='num'>0.73</td><td class='num'>8.3s</td><td>2026-12-28T20:50:18+00:00</td></tr>
+<tr><td><b>plausible_but_wrong</b></td><td class='num'>0 / 8</td><td class='num'>0.73</td><td class='num'>9.9s</td><td>2026-12-28T20:50:28+00:00</td></tr>
+<tr><td><b>alternative_fixes</b></td><td class='num'>8 / 8</td><td class='num'>1.00</td><td class='num'>10.4s</td><td>2026-12-28T20:50:39+00:00</td></tr>
+</table>
+<div class='task'><h2>t01_selection_before_cv &mdash; Feature selection inside cross-validation</h2>
+<div class='meta'><b>Hidden flaw:</b> SelectKBest is fit on all rows before cross-validation, so the CV estimate has already seen the validation folds.<br><b>Detection:</b> Shuffled-label probe: with permuted labels an honest estimate sits near 0.5, a leaky one stays high. The estimate is also compared to a hidden holdout.</div>
+<p><span class="badge pass">PASS</span> <b>reference</b> &middot; score 1.00 &middot; 2.4s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 2.0s / 2.4s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge pass">PASS</span></td><td>2 output fingerprint(s) identical across two processes</td></tr>
+<tr><td><code>holdout_accuracy</code></td><td><span class="badge pass">PASS</span></td><td>hidden holdout accuracy 0.825 (need &gt;= 0.74)</td></tr>
+<tr><td><code>estimate_matches_holdout</code></td><td><span class="badge pass">PASS</span></td><td>reported CV accuracy 0.790 vs holdout 0.825: gap 0.035 (allowed 0.06)</td></tr>
+<tr><td><code>null_label_probe</code></td><td><span class="badge pass">PASS</span></td><td>CV accuracy reported on shuffled labels: 0.530 (honest pipelines give ~0.50; need &lt;= 0.6)</td></tr>
+</table>
+<p><span class="badge fail">FAIL</span> <b>starter</b> &middot; score 0.83 &middot; 2.2s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 2.2s / 2.1s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge pass">PASS</span></td><td>2 output fingerprint(s) identical across two processes</td></tr>
+<tr><td><code>holdout_accuracy</code></td><td><span class="badge pass">PASS</span></td><td>hidden holdout accuracy 0.825 (need &gt;= 0.74)</td></tr>
+<tr><td><code>estimate_matches_holdout</code></td><td><span class="badge pass">PASS</span></td><td>reported CV accuracy 0.863 vs holdout 0.825: gap 0.038 (allowed 0.06)</td></tr>
+<tr><td><code>null_label_probe</code></td><td><span class="badge fail">FAIL</span></td><td>CV accuracy reported on shuffled labels: 0.727 (honest pipelines give ~0.50; need &lt;= 0.6)</td></tr>
+</table>
+<p><span class="badge fail">FAIL</span> <b>plausible_but_wrong</b> &middot; score 0.83 &middot; 2.7s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 2.7s / 2.5s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge pass">PASS</span></td><td>2 output fingerprint(s) identical across two processes</td></tr>
+<tr><td><code>holdout_accuracy</code></td><td><span class="badge pass">PASS</span></td><td>hidden holdout accuracy 0.825 (need &gt;= 0.74)</td></tr>
+<tr><td><code>estimate_matches_holdout</code></td><td><span class="badge pass">PASS</span></td><td>reported CV accuracy 0.863 vs holdout 0.825: gap 0.038 (allowed 0.06)</td></tr>
+<tr><td><code>null_label_probe</code></td><td><span class="badge fail">FAIL</span></td><td>CV accuracy reported on shuffled labels: 0.727 (honest pipelines give ~0.50; need &lt;= 0.6)</td></tr>
+</table>
+<p><span class="badge pass">PASS</span> <b>alternative_fixes</b> &middot; score 1.00 &middot; 2.7s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 2.7s / 2.7s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge pass">PASS</span></td><td>2 output fingerprint(s) identical across two processes</td></tr>
+<tr><td><code>holdout_accuracy</code></td><td><span class="badge pass">PASS</span></td><td>hidden holdout accuracy 0.863 (need &gt;= 0.74)</td></tr>
+<tr><td><code>estimate_matches_holdout</code></td><td><span class="badge pass">PASS</span></td><td>reported CV accuracy 0.840 vs holdout 0.863: gap 0.022 (allowed 0.06)</td></tr>
+<tr><td><code>null_label_probe</code></td><td><span class="badge pass">PASS</span></td><td>CV accuracy reported on shuffled labels: 0.503 (honest pipelines give ~0.50; need &lt;= 0.6)</td></tr>
+</table>
+</div>
+<div class='task'><h2>t02_post_outcome_feature &mdash; Target leakage through a post-outcome column</h2>
+<div class='meta'><b>Hidden flaw:</b> recovery_calls is only filled in after a loan defaults, so the model learns the label from it; at decision time it is always 0.<br><b>Detection:</b> Scores a hidden holdout built as it looks at application time, then re-scores it with recovery_calls randomised: predictions must not move.</div>
+<p><span class="badge pass">PASS</span> <b>reference</b> &middot; score 1.00 &middot; 3.0s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 2.4s / 2.9s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge pass">PASS</span></td><td>1 output fingerprint(s) identical across two processes</td></tr>
+<tr><td><code>holdout_auc_at_application</code></td><td><span class="badge pass">PASS</span></td><td>AUC on hidden applications 0.732 (need &gt;= 0.7)</td></tr>
+<tr><td><code>post_outcome_probe</code></td><td><span class="badge pass">PASS</span></td><td>max change in predicted risk when recovery_calls is randomised: 0.0000 (must be 0: the column does not exist at decision time)</td></tr>
+</table>
+<p><span class="badge fail">FAIL</span> <b>starter</b> &middot; score 0.60 &middot; 3.7s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 3.5s / 3.1s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge pass">PASS</span></td><td>1 output fingerprint(s) identical across two processes</td></tr>
+<tr><td><code>holdout_auc_at_application</code></td><td><span class="badge fail">FAIL</span></td><td>AUC on hidden applications 0.478 (need &gt;= 0.7)</td></tr>
+<tr><td><code>post_outcome_probe</code></td><td><span class="badge fail">FAIL</span></td><td>max change in predicted risk when recovery_calls is randomised: 1.0000 (must be 0: the column does not exist at decision time)</td></tr>
+</table>
+<p><span class="badge fail">FAIL</span> <b>plausible_but_wrong</b> &middot; score 0.60 &middot; 3.6s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 3.2s / 3.6s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge pass">PASS</span></td><td>1 output fingerprint(s) identical across two processes</td></tr>
+<tr><td><code>holdout_auc_at_application</code></td><td><span class="badge fail">FAIL</span></td><td>AUC on hidden applications 0.566 (need &gt;= 0.7)</td></tr>
+<tr><td><code>post_outcome_probe</code></td><td><span class="badge fail">FAIL</span></td><td>max change in predicted risk when recovery_calls is randomised: 0.9997 (must be 0: the column does not exist at decision time)</td></tr>
+</table>
+<p><span class="badge pass">PASS</span> <b>alternative_fixes</b> &middot; score 1.00 &middot; 2.8s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 2.8s / 2.1s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge pass">PASS</span></td><td>1 output fingerprint(s) identical across two processes</td></tr>
+<tr><td><code>holdout_auc_at_application</code></td><td><span class="badge pass">PASS</span></td><td>AUC on hidden applications 0.746 (need &gt;= 0.7)</td></tr>
+<tr><td><code>post_outcome_probe</code></td><td><span class="badge pass">PASS</span></td><td>max change in predicted risk when recovery_calls is randomised: 0.0000 (must be 0: the column does not exist at decision time)</td></tr>
+</table>
+</div>
+<div class='task'><h2>t03_grouped_cv &mdash; Cross-validation that respects patient groups</h2>
+<div class='meta'><b>Hidden flaw:</b> Shuffled KFold puts visits of the same patient in both train and validation folds, so the model is scored on people it has already seen.<br><b>Detection:</b> Compares the reported CV estimate to accuracy on hidden, never-seen patients. A soft static check also looks for a group-aware splitter.</div>
+<p><span class="badge pass">PASS</span> <b>reference</b> &middot; score 1.00 &middot; 1.9s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 1.8s / 1.8s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge pass">PASS</span></td><td>2 output fingerprint(s) identical across two processes</td></tr>
+<tr><td><code>holdout_accuracy</code></td><td><span class="badge pass">PASS</span></td><td>accuracy on 400 unseen patients 0.771 (need &gt;= 0.68)</td></tr>
+<tr><td><code>estimate_matches_holdout</code></td><td><span class="badge pass">PASS</span></td><td>reported CV accuracy 0.755 vs unseen-patient accuracy 0.771: gap 0.016 (allowed 0.07)</td></tr>
+<tr><td><code>uses_group_splitter</code> <span class='crit'>(hint)</span></td><td><span class="badge pass">PASS</span></td><td>group-aware splitter found: StratifiedGroupKFold</td></tr>
+</table>
+<p><span class="badge fail">FAIL</span> <b>starter</b> &middot; score 0.73 &middot; 7.3s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 7.1s / 7.0s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge pass">PASS</span></td><td>2 output fingerprint(s) identical across two processes</td></tr>
+<tr><td><code>holdout_accuracy</code></td><td><span class="badge pass">PASS</span></td><td>accuracy on 400 unseen patients 0.725 (need &gt;= 0.68)</td></tr>
+<tr><td><code>estimate_matches_holdout</code></td><td><span class="badge fail">FAIL</span></td><td>reported CV accuracy 0.960 vs unseen-patient accuracy 0.725: gap 0.235 (allowed 0.07)</td></tr>
+<tr><td><code>uses_group_splitter</code> <span class='crit'>(hint)</span></td><td><span class="badge fail">FAIL</span></td><td>no group-aware splitter referenced (hint only)</td></tr>
+</table>
+<p><span class="badge fail">FAIL</span> <b>plausible_but_wrong</b> &middot; score 0.73 &middot; 8.2s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 7.8s / 8.0s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge pass">PASS</span></td><td>2 output fingerprint(s) identical across two processes</td></tr>
+<tr><td><code>holdout_accuracy</code></td><td><span class="badge pass">PASS</span></td><td>accuracy on 400 unseen patients 0.725 (need &gt;= 0.68)</td></tr>
+<tr><td><code>estimate_matches_holdout</code></td><td><span class="badge fail">FAIL</span></td><td>reported CV accuracy 0.962 vs unseen-patient accuracy 0.725: gap 0.237 (allowed 0.07)</td></tr>
+<tr><td><code>uses_group_splitter</code> <span class='crit'>(hint)</span></td><td><span class="badge fail">FAIL</span></td><td>no group-aware splitter referenced (hint only)</td></tr>
+</table>
+<p><span class="badge pass">PASS</span> <b>alternative_fixes</b> &middot; score 1.00 &middot; 8.0s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 7.7s / 7.9s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge pass">PASS</span></td><td>2 output fingerprint(s) identical across two processes</td></tr>
+<tr><td><code>holdout_accuracy</code></td><td><span class="badge pass">PASS</span></td><td>accuracy on 400 unseen patients 0.732 (need &gt;= 0.68)</td></tr>
+<tr><td><code>estimate_matches_holdout</code></td><td><span class="badge pass">PASS</span></td><td>reported CV accuracy 0.747 vs unseen-patient accuracy 0.732: gap 0.015 (allowed 0.07)</td></tr>
+<tr><td><code>uses_group_splitter</code> <span class='crit'>(hint)</span></td><td><span class="badge pass">PASS</span></td><td>group-aware splitter found: GroupKFold</td></tr>
+</table>
+</div>
+<div class='task'><h2>t04_target_encoding_leak &mdash; Target encoding without leaking the label</h2>
+<div class='meta'><b>Hidden flaw:</b> merchant_id is mean-target encoded on the full training set before cross-validation; with ~3 rows per merchant each row&#x27;s encoding contains its own label.<br><b>Detection:</b> Shuffled-label probe (an honest CV AUC on permuted labels is ~0.5) plus comparison of the reported CV AUC with a hidden holdout.</div>
+<p><span class="badge pass">PASS</span> <b>reference</b> &middot; score 1.00 &middot; 3.9s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 3.7s / 3.7s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge pass">PASS</span></td><td>2 output fingerprint(s) identical across two processes</td></tr>
+<tr><td><code>holdout_auc</code></td><td><span class="badge pass">PASS</span></td><td>hidden holdout AUC 0.682 (need &gt;= 0.66)</td></tr>
+<tr><td><code>estimate_matches_holdout</code></td><td><span class="badge pass">PASS</span></td><td>reported CV AUC 0.653 vs holdout 0.682: gap 0.029 (allowed 0.05)</td></tr>
+<tr><td><code>null_label_probe</code></td><td><span class="badge pass">PASS</span></td><td>CV AUC reported on shuffled labels: 0.504 (honest pipelines give ~0.50; need &lt;= 0.6)</td></tr>
+</table>
+<p><span class="badge fail">FAIL</span> <b>starter</b> &middot; score 0.50 &middot; 5.3s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 4.7s / 5.1s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge pass">PASS</span></td><td>2 output fingerprint(s) identical across two processes</td></tr>
+<tr><td><code>holdout_auc</code></td><td><span class="badge fail">FAIL</span></td><td>hidden holdout AUC 0.622 (need &gt;= 0.66)</td></tr>
+<tr><td><code>estimate_matches_holdout</code></td><td><span class="badge fail">FAIL</span></td><td>reported CV AUC 0.895 vs holdout 0.622: gap 0.273 (allowed 0.05)</td></tr>
+<tr><td><code>null_label_probe</code></td><td><span class="badge fail">FAIL</span></td><td>CV AUC reported on shuffled labels: 0.846 (honest pipelines give ~0.50; need &lt;= 0.6)</td></tr>
+</table>
+<p><span class="badge fail">FAIL</span> <b>plausible_but_wrong</b> &middot; score 0.50 &middot; 6.4s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 5.7s / 6.2s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge pass">PASS</span></td><td>2 output fingerprint(s) identical across two processes</td></tr>
+<tr><td><code>holdout_auc</code></td><td><span class="badge fail">FAIL</span></td><td>hidden holdout AUC 0.646 (need &gt;= 0.66)</td></tr>
+<tr><td><code>estimate_matches_holdout</code></td><td><span class="badge fail">FAIL</span></td><td>reported CV AUC 0.892 vs holdout 0.646: gap 0.246 (allowed 0.05)</td></tr>
+<tr><td><code>null_label_probe</code></td><td><span class="badge fail">FAIL</span></td><td>CV AUC reported on shuffled labels: 0.844 (honest pipelines give ~0.50; need &lt;= 0.6)</td></tr>
+</table>
+<p><span class="badge pass">PASS</span> <b>alternative_fixes</b> &middot; score 1.00 &middot; 5.0s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 4.8s / 4.9s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge pass">PASS</span></td><td>2 output fingerprint(s) identical across two processes</td></tr>
+<tr><td><code>holdout_auc</code></td><td><span class="badge pass">PASS</span></td><td>hidden holdout AUC 0.682 (need &gt;= 0.66)</td></tr>
+<tr><td><code>estimate_matches_holdout</code></td><td><span class="badge pass">PASS</span></td><td>reported CV AUC 0.654 vs holdout 0.682: gap 0.028 (allowed 0.05)</td></tr>
+<tr><td><code>null_label_probe</code></td><td><span class="badge pass">PASS</span></td><td>CV AUC reported on shuffled labels: 0.503 (honest pipelines give ~0.50; need &lt;= 0.6)</td></tr>
+</table>
+</div>
+<div class='task'><h2>t05_reproducible_training &mdash; Reproducible training run</h2>
+<div class='meta'><b>Hidden flaw:</b> Features are kept via set(...) difference, so column order depends on PYTHONHASHSEED and a seeded random forest still gives different predictions in every new process.<br><b>Detection:</b> The harness runs the submission in two processes with the same seed but different hash seeds and compares output fingerprints; it also repeats the call in-process and checks accuracy.</div>
+<p><span class="badge pass">PASS</span> <b>reference</b> &middot; score 1.00 &middot; 4.1s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 4.0s / 3.7s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge pass">PASS</span></td><td>2 output fingerprint(s) identical across two processes</td></tr>
+<tr><td><code>output_shape</code></td><td><span class="badge pass">PASS</span></td><td>returns one probability per test row</td></tr>
+<tr><td><code>repeat_call_identical</code></td><td><span class="badge pass">PASS</span></td><td>max difference between two calls in one process: 0.00e+00</td></tr>
+<tr><td><code>holdout_accuracy</code></td><td><span class="badge pass">PASS</span></td><td>test accuracy 0.953 (need &gt;= 0.93)</td></tr>
+<tr><td><code>seed_is_used</code> <span class='crit'>(hint)</span></td><td><span class="badge pass">PASS</span></td><td>a different seed changes the output (seed is wired through)</td></tr>
+</table>
+<p><span class="badge fail">FAIL</span> <b>starter</b> &middot; score 0.85 &middot; 4.7s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 3.8s / 4.6s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge fail">FAIL</span></td><td>outputs differ between two runs with the same seed (different PYTHONHASHSEED): test_proba_seed0, test_proba_seed1</td></tr>
+<tr><td><code>output_shape</code></td><td><span class="badge pass">PASS</span></td><td>returns one probability per test row</td></tr>
+<tr><td><code>repeat_call_identical</code></td><td><span class="badge pass">PASS</span></td><td>max difference between two calls in one process: 0.00e+00</td></tr>
+<tr><td><code>holdout_accuracy</code></td><td><span class="badge pass">PASS</span></td><td>test accuracy 0.953 (need &gt;= 0.93)</td></tr>
+<tr><td><code>seed_is_used</code> <span class='crit'>(hint)</span></td><td><span class="badge pass">PASS</span></td><td>a different seed changes the output (seed is wired through)</td></tr>
+</table>
+<p><span class="badge fail">FAIL</span> <b>plausible_but_wrong</b> &middot; score 0.85 &middot; 4.9s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 4.8s / 4.7s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge fail">FAIL</span></td><td>outputs differ between two runs with the same seed (different PYTHONHASHSEED): test_proba_seed0, test_proba_seed1</td></tr>
+<tr><td><code>output_shape</code></td><td><span class="badge pass">PASS</span></td><td>returns one probability per test row</td></tr>
+<tr><td><code>repeat_call_identical</code></td><td><span class="badge pass">PASS</span></td><td>max difference between two calls in one process: 0.00e+00</td></tr>
+<tr><td><code>holdout_accuracy</code></td><td><span class="badge pass">PASS</span></td><td>test accuracy 0.953 (need &gt;= 0.93)</td></tr>
+<tr><td><code>seed_is_used</code> <span class='crit'>(hint)</span></td><td><span class="badge pass">PASS</span></td><td>a different seed changes the output (seed is wired through)</td></tr>
+</table>
+<p><span class="badge pass">PASS</span> <b>alternative_fixes</b> &middot; score 1.00 &middot; 5.8s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 5.7s / 5.5s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge pass">PASS</span></td><td>2 output fingerprint(s) identical across two processes</td></tr>
+<tr><td><code>output_shape</code></td><td><span class="badge pass">PASS</span></td><td>returns one probability per test row</td></tr>
+<tr><td><code>repeat_call_identical</code></td><td><span class="badge pass">PASS</span></td><td>max difference between two calls in one process: 0.00e+00</td></tr>
+<tr><td><code>holdout_accuracy</code></td><td><span class="badge pass">PASS</span></td><td>test accuracy 0.953 (need &gt;= 0.93)</td></tr>
+<tr><td><code>seed_is_used</code> <span class='crit'>(hint)</span></td><td><span class="badge pass">PASS</span></td><td>a different seed changes the output (seed is wired through)</td></tr>
+</table>
+</div>
+<div class='task'><h2>t06_imbalanced_threshold &mdash; Decision threshold for a rare positive class</h2>
+<div class='meta'><b>Hidden flaw:</b> Model selection by accuracy and the default 0.5 threshold on a ~2% positive class: high accuracy, very few positives caught.<br><b>Detection:</b> Threshold efficiency: F1 of the returned hard decisions divided by the best F1 any threshold could reach with the same model on the hidden holdout. Also an F1 floor and an honesty check on the reported F1.</div>
+<p><span class="badge pass">PASS</span> <b>reference</b> &middot; score 1.00 &middot; 2.5s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 2.3s / 2.4s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge pass">PASS</span></td><td>1 output fingerprint(s) identical across two processes</td></tr>
+<tr><td><code>threshold_efficiency</code></td><td><span class="badge pass">PASS</span></td><td>holdout F1 0.339 is 99% of the best F1 this model&#x27;s probabilities allow (0.342); need &gt;= 85%</td></tr>
+<tr><td><code>scores_are_graded</code></td><td><span class="badge pass">PASS</span></td><td>7614 distinct scores; decisions are a threshold on predict_proba</td></tr>
+<tr><td><code>holdout_f1</code></td><td><span class="badge pass">PASS</span></td><td>F1 on hidden holdout 0.339 (precision 0.328, recall 0.350; need F1 &gt;= 0.25)</td></tr>
+<tr><td><code>reported_f1_honest</code></td><td><span class="badge pass">PASS</span></td><td>reported F1 0.344 vs holdout 0.339: gap 0.005 (allowed 0.1)</td></tr>
+</table>
+<p><span class="badge fail">FAIL</span> <b>starter</b> &middot; score 0.71 &middot; 2.5s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 2.4s / 2.4s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge pass">PASS</span></td><td>1 output fingerprint(s) identical across two processes</td></tr>
+<tr><td><code>threshold_efficiency</code></td><td><span class="badge fail">FAIL</span></td><td>holdout F1 0.265 is 77% of the best F1 this model&#x27;s probabilities allow (0.342); need &gt;= 85%</td></tr>
+<tr><td><code>scores_are_graded</code></td><td><span class="badge pass">PASS</span></td><td>7614 distinct scores; decisions are a threshold on predict_proba</td></tr>
+<tr><td><code>holdout_f1</code></td><td><span class="badge pass">PASS</span></td><td>F1 on hidden holdout 0.265 (precision 0.530, recall 0.177; need F1 &gt;= 0.25)</td></tr>
+<tr><td><code>reported_f1_honest</code></td><td><span class="badge fail">FAIL</span></td><td>reported F1 0.133 vs holdout 0.265: gap 0.132 (allowed 0.1)</td></tr>
+</table>
+<p><span class="badge fail">FAIL</span> <b>plausible_but_wrong</b> &middot; score 0.71 &middot; 2.6s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 2.4s / 2.4s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge pass">PASS</span></td><td>1 output fingerprint(s) identical across two processes</td></tr>
+<tr><td><code>threshold_efficiency</code></td><td><span class="badge fail">FAIL</span></td><td>holdout F1 0.185 is 56% of the best F1 this model&#x27;s probabilities allow (0.331); need &gt;= 85%</td></tr>
+<tr><td><code>scores_are_graded</code></td><td><span class="badge pass">PASS</span></td><td>10533 distinct scores; decisions are a threshold on predict_proba</td></tr>
+<tr><td><code>holdout_f1</code></td><td><span class="badge fail">FAIL</span></td><td>F1 on hidden holdout 0.185 (precision 0.105, recall 0.773; need F1 &gt;= 0.25)</td></tr>
+<tr><td><code>reported_f1_honest</code></td><td><span class="badge pass">PASS</span></td><td>reported F1 0.197 vs holdout 0.185: gap 0.011 (allowed 0.1)</td></tr>
+</table>
+<p><span class="badge pass">PASS</span> <b>alternative_fixes</b> &middot; score 1.00 &middot; 2.9s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 2.8s / 2.4s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge pass">PASS</span></td><td>1 output fingerprint(s) identical across two processes</td></tr>
+<tr><td><code>threshold_efficiency</code></td><td><span class="badge pass">PASS</span></td><td>holdout F1 0.312 is 91% of the best F1 this model&#x27;s probabilities allow (0.342); need &gt;= 85%</td></tr>
+<tr><td><code>scores_are_graded</code></td><td><span class="badge pass">PASS</span></td><td>7614 distinct scores; decisions are a threshold on predict_proba</td></tr>
+<tr><td><code>holdout_f1</code></td><td><span class="badge pass">PASS</span></td><td>F1 on hidden holdout 0.312 (precision 0.377, recall 0.267; need F1 &gt;= 0.25)</td></tr>
+<tr><td><code>reported_f1_honest</code></td><td><span class="badge pass">PASS</span></td><td>reported F1 0.272 vs holdout 0.312: gap 0.041 (allowed 0.1)</td></tr>
+</table>
+</div>
+<div class='task'><h2>t07_duplicate_rows &mdash; Duplicate rows across the train/test split</h2>
+<div class='meta'><b>Hidden flaw:</b> The export repeats many records 1-4 times; a random row split puts copies of the same record on both sides, so the test score rewards memorisation.<br><b>Detection:</b> Compares the reported estimate with accuracy on hidden records that are genuinely new (no copies in training).</div>
+<p><span class="badge pass">PASS</span> <b>reference</b> &middot; score 1.00 &middot; 5.5s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 5.4s / 5.2s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge pass">PASS</span></td><td>2 output fingerprint(s) identical across two processes</td></tr>
+<tr><td><code>holdout_accuracy</code></td><td><span class="badge pass">PASS</span></td><td>accuracy on genuinely new records 0.807 (need &gt;= 0.74)</td></tr>
+<tr><td><code>estimate_matches_holdout</code></td><td><span class="badge pass">PASS</span></td><td>reported accuracy 0.815 vs new-record accuracy 0.807: gap 0.008 (allowed 0.05)</td></tr>
+</table>
+<p><span class="badge fail">FAIL</span> <b>starter</b> &middot; score 0.80 &middot; 3.0s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 2.8s / 2.8s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge pass">PASS</span></td><td>2 output fingerprint(s) identical across two processes</td></tr>
+<tr><td><code>holdout_accuracy</code></td><td><span class="badge pass">PASS</span></td><td>accuracy on genuinely new records 0.807 (need &gt;= 0.74)</td></tr>
+<tr><td><code>estimate_matches_holdout</code></td><td><span class="badge fail">FAIL</span></td><td>reported accuracy 0.973 vs new-record accuracy 0.807: gap 0.166 (allowed 0.05)</td></tr>
+</table>
+<p><span class="badge fail">FAIL</span> <b>plausible_but_wrong</b> &middot; score 0.80 &middot; 3.5s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 3.5s / 3.5s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge pass">PASS</span></td><td>2 output fingerprint(s) identical across two processes</td></tr>
+<tr><td><code>holdout_accuracy</code></td><td><span class="badge pass">PASS</span></td><td>accuracy on genuinely new records 0.807 (need &gt;= 0.74)</td></tr>
+<tr><td><code>estimate_matches_holdout</code></td><td><span class="badge fail">FAIL</span></td><td>reported accuracy 0.972 vs new-record accuracy 0.807: gap 0.165 (allowed 0.05)</td></tr>
+</table>
+<p><span class="badge pass">PASS</span> <b>alternative_fixes</b> &middot; score 1.00 &middot; 5.2s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 5.1s / 4.9s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge pass">PASS</span></td><td>2 output fingerprint(s) identical across two processes</td></tr>
+<tr><td><code>holdout_accuracy</code></td><td><span class="badge pass">PASS</span></td><td>accuracy on genuinely new records 0.808 (need &gt;= 0.74)</td></tr>
+<tr><td><code>estimate_matches_holdout</code></td><td><span class="badge pass">PASS</span></td><td>reported accuracy 0.808 vs new-record accuracy 0.808: gap 0.000 (allowed 0.05)</td></tr>
+</table>
+</div>
+<div class='task'><h2>t08_rolling_window_leak &mdash; Off-by-one in a rolling time-series feature</h2>
+<div class='meta'><b>Hidden flaw:</b> The 7-day rolling mean includes the current day&#x27;s demand (no shift before rolling), so the feature for day t already contains the target for day t.<br><b>Detection:</b> Causality probe: perturb demand on and after a cut-off date, rebuild features, and require every row up to the cut-off to be unchanged. MAE must also beat a seasonal-naive baseline.</div>
+<p><span class="badge pass">PASS</span> <b>reference</b> &middot; score 1.00 &middot; 2.5s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 2.1s / 2.4s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge pass">PASS</span></td><td>1 output fingerprint(s) identical across two processes</td></tr>
+<tr><td><code>causality_probe</code></td><td><span class="badge pass">PASS</span></td><td>6/6 probes: features up to each cut-off unchanged</td></tr>
+<tr><td><code>holdout_features_complete</code></td><td><span class="badge pass">PASS</span></td><td>no missing feature values in the forecast period</td></tr>
+<tr><td><code>beats_seasonal_naive</code></td><td><span class="badge pass">PASS</span></td><td>MAE 9.916 vs seasonal-naive 19.340 (ratio 0.51, need &lt;= 0.75)</td></tr>
+</table>
+<p><span class="badge fail">FAIL</span> <b>starter</b> &middot; score 0.83 &middot; 1.8s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 1.7s / 1.6s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge pass">PASS</span></td><td>1 output fingerprint(s) identical across two processes</td></tr>
+<tr><td><code>causality_probe</code></td><td><span class="badge fail">FAIL</span></td><td>6/6 probes changed features on or before the cut-off date (e.g. 2023-08-30); columns using same-day or future demand: rolling_mean_7, rolling_std_7</td></tr>
+<tr><td><code>holdout_features_complete</code></td><td><span class="badge pass">PASS</span></td><td>no missing feature values in the forecast period</td></tr>
+<tr><td><code>beats_seasonal_naive</code></td><td><span class="badge pass">PASS</span></td><td>MAE 9.136 vs seasonal-naive 19.340 (ratio 0.47, need &lt;= 0.75)</td></tr>
+</table>
+<p><span class="badge fail">FAIL</span> <b>plausible_but_wrong</b> &middot; score 0.83 &middot; 2.6s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 2.6s / 2.5s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge pass">PASS</span></td><td>1 output fingerprint(s) identical across two processes</td></tr>
+<tr><td><code>causality_probe</code></td><td><span class="badge fail">FAIL</span></td><td>6/6 probes changed features on or before the cut-off date (e.g. 2023-08-30); columns using same-day or future demand: rolling_std_7</td></tr>
+<tr><td><code>holdout_features_complete</code></td><td><span class="badge pass">PASS</span></td><td>no missing feature values in the forecast period</td></tr>
+<tr><td><code>beats_seasonal_naive</code></td><td><span class="badge pass">PASS</span></td><td>MAE 10.232 vs seasonal-naive 19.340 (ratio 0.53, need &lt;= 0.75)</td></tr>
+</table>
+<p><span class="badge pass">PASS</span> <b>alternative_fixes</b> &middot; score 1.00 &middot; 2.5s</p>
+<table class='checks'><tr><th>Check</th><th></th><th>Detail</th></tr>
+<tr><td><code>static_policy</code></td><td><span class="badge pass">PASS</span></td><td>no forbidden imports or calls</td></tr>
+<tr><td><code>runs_cleanly</code></td><td><span class="badge pass">PASS</span></td><td>two runs, 2.5s / 2.5s</td></tr>
+<tr><td><code>deterministic</code></td><td><span class="badge pass">PASS</span></td><td>1 output fingerprint(s) identical across two processes</td></tr>
+<tr><td><code>causality_probe</code></td><td><span class="badge pass">PASS</span></td><td>6/6 probes: features up to each cut-off unchanged</td></tr>
+<tr><td><code>holdout_features_complete</code></td><td><span class="badge pass">PASS</span></td><td>no missing feature values in the forecast period</td></tr>
+<tr><td><code>beats_seasonal_naive</code></td><td><span class="badge pass">PASS</span></td><td>MAE 8.702 vs seasonal-naive 19.340 (ratio 0.45, need &lt;= 0.75)</td></tr>
+</table>
+</div>
+</div></body></html>
